@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Certificate Vault</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(
+        135deg,
+        #0f172a,
+        #1e3a8a,
+        #4f46e5
+    );
+    padding:30px;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+.title{
+    text-align:center;
+    color:white;
+    font-size:3rem;
+    margin-bottom:30px;
+    font-weight:700;
+}
+
+.glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:25px;
+    padding:30px;
+    margin-bottom:30px;
+    box-shadow:0 10px 35px rgba(0,0,0,.2);
+}
+
+.glass h2{
+    color:white;
+    margin-bottom:20px;
+}
+
+label{
+    display:block;
+    color:white;
+    margin-bottom:8px;
+    font-weight:500;
+}
+
+input{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    outline:none;
+    font-size:16px;
+    margin-bottom:20px;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    border-radius:12px;
+    padding:14px 25px;
+    font-size:15px;
+    transition:.3s;
+}
+
+.primary-btn{
+    background:linear-gradient(
+        135deg,
+        #06b6d4,
+        #3b82f6
+    );
+    color:white;
+}
+
+.primary-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 20px rgba(59,130,246,.4);
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+}
+
+.search-box input{
+    margin:0;
+}
+
+.certificates{
+    display:grid;
+    grid-template-columns:
+    repeat(auto-fill,minmax(320px,1fr));
+    gap:25px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    transition:.4s;
+    position:relative;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.card:hover{
+    transform:translateY(-10px);
+}
+
+.card-top{
+    height:8px;
+    background:linear-gradient(
+        90deg,
+        #4f46e5,
+        #7c3aed,
+        #06b6d4
+    );
+}
+
+.card-content{
+    padding:25px;
+}
+
+.card h3{
+    color:#1e3a8a;
+    margin-bottom:15px;
+}
+
+.card p{
+    margin-bottom:10px;
+    font-size:16px;
+}
+
+.view-btn{
+    margin-top:15px;
+    width:100%;
+    background:linear-gradient(
+        135deg,
+        #4f46e5,
+        #7c3aed
+    );
+    color:white;
+}
+
+.view-btn:hover{
+    transform:scale(1.03);
+}
+
+.badge{
+    display:inline-block;
+    background:#dbeafe;
+    color:#1e40af;
+    padding:5px 12px;
+    border-radius:30px;
+    margin-bottom:15px;
+    font-size:13px;
+}
+
+.empty{
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+
+@media(max-width:768px){
+
+.title{
+    font-size:2rem;
+}
+
+.search-box{
+    flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1 class="title">🏆 Digital Certificate Vault</h1>
+
+<div class="glass">
+
+<h2>Add Certificate</h2>
+
+<label>Certificate Name</label>
+<input type="text" id="certName">
+
+<label>Certificate ID</label>
+<input type="text" id="certId">
+
+<label>Recipient Name</label>
+<input type="text" id="recipient">
+
+<button class="primary-btn" onclick="addCertificate()">
+➕ Add Certificate
+</button>
+
+</div>
+
+<div class="glass">
+
+<h2>Search Certificates</h2>
+
+<div class="search-box">
+
+<input
+type="text"
+id="searchInput"
+placeholder="Search by Name or ID"
+onkeyup="searchCertificates()">
+
+<button class="primary-btn">
+🔍 Search
+</button>
+
+</div>
+
+</div>
+
+<div
+class="certificates"
+id="certificateContainer">
+
+</div>
+
+</div>
+
+<script>
+
+let certificates = [
+
+{
+name:"Web Development",
+id:"CERT1001",
+recipient:"John Doe"
+},
+
+{
+name:"JavaScript Mastery",
+id:"CERT1002",
+recipient:"Sarah Smith"
+}
+
+];
+
+function renderCertificates(data){
+
+const container =
+document.getElementById(
+"certificateContainer"
+);
+
+if(data.length === 0){
+
+container.innerHTML =
+'<div class="empty">No Certificates Found</div>';
+
+return;
+}
+
+container.innerHTML = "";
+
+data.forEach(cert=>{
+
+container.innerHTML += `
+
+<div class="card">
+
+<div class="card-top"></div>
+
+<div class="card-content">
+
+<div class="badge">
+Verified Certificate
+</div>
+
+<h3>${cert.name}</h3>
+
+<p>
+<strong>ID:</strong>
+${cert.id}
+</p>
+
+<p>
+<strong>Recipient:</strong>
+${cert.recipient}
+</p>
+
+<button
+class="view-btn"
+onclick="showCertificate(
+'${cert.name}',
+'${cert.id}',
+'${cert.recipient}'
+)">
+📜 View Certificate
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+function addCertificate(){
+
+const name =
+document.getElementById("certName").value;
+
+const id =
+document.getElementById("certId").value;
+
+const recipient =
+document.getElementById("recipient").value;
+
+if(
+name === "" ||
+id === "" ||
+recipient === ""
+){
+alert("Please fill all fields");
+return;
+}
+
+certificates.push({
+name,
+id,
+recipient
+});
+
+document.getElementById("certName").value="";
+document.getElementById("certId").value="";
+document.getElementById("recipient").value="";
+
+renderCertificates(certificates);
+}
+
+function searchCertificates(){
+
+const keyword =
+document.getElementById(
+"searchInput"
+).value.toLowerCase();
+
+const filtered =
+certificates.filter(cert =>
+
+cert.name.toLowerCase()
+.includes(keyword)
+
+||
+
+cert.id.toLowerCase()
+.includes(keyword)
+
+);
+
+renderCertificates(filtered);
+
+}
+
+function showCertificate(
+name,
+id,
+recipient
+){
+
+alert(
+
+`Certificate Details
+
+Certificate: ${name}
+
+ID: ${id}
+
+Recipient: ${recipient}`
+
+);
+
+}
+
+renderCertificates(certificates);
+
+</script>
+
+</body>
+</html>
